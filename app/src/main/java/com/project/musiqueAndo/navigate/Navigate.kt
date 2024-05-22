@@ -1,2 +1,2 @@
-package com.project.musiqueAndo.Navigate
+package com.project.musiqueAndo.navigate
 

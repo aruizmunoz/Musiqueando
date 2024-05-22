@@ -27,6 +27,10 @@ import com.project.musiqueAndo.ui.theme.White
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.livedata.observeAsState
@@ -34,16 +38,20 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.project.musiqueAndo.ui.theme.Pink
 import coil.compose.rememberImagePainter
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 
 class HomeActivity : MainActivity() {
@@ -75,7 +83,7 @@ fun DisplayImageFromUrl(url: String) {
 fun MyProfile (postsViewModel: PostViewModel = viewModel()) {
 
     var expanded by remember { mutableStateOf(false) }
-    var items = listOf("Ajustes", "Mensaje")
+    var items = listOf("Ajustes", "Mensaje","Cerrar Sesión")
     var selectedItem by remember { mutableStateOf(items.first()) }
     var counter = 0
 
@@ -167,6 +175,12 @@ fun MyProfile (postsViewModel: PostViewModel = viewModel()) {
                     onClick = {
                         selectedItem = item
                         expanded = false
+                        if (item == "Cerrar sesión") {
+                            // Cierra la sesión del usuario
+                            FirebaseAuth.getInstance().signOut()
+                            // Cierra la aplicación
+                            exitProcess(0)
+                        }
                     },
                     text = { Text(item) },
                     modifier = Modifier
@@ -179,7 +193,6 @@ fun MyProfile (postsViewModel: PostViewModel = viewModel()) {
                         ) {
                             when (item) {
                                 "Mensaje" -> {
-
                                     Icon(
                                         painter = painterResource(R.drawable.mensaje_directo),
                                         contentDescription = "",
@@ -225,14 +238,11 @@ fun MyBody(postsViewModel: PostViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         items(posts) { post ->
-            Text(text = username, style = MaterialTheme.typography.titleMedium)
-            DisplayImageFromUrl(url = post.imageUrl)
-            /*DeleteButton(onClick = {
+            PostItem(post = post, onDelete = { postToDelete ->
                 CoroutineScope(Dispatchers.IO).launch {
-                    postsViewModel.deletePostFromFirestore(post.id)
-
+                    postsViewModel.deletePostFromFirestore(postToDelete.id)
                 }
-            })*/
+            })
         }
     }
 }
@@ -296,11 +306,27 @@ fun MyButton(postsViewModel: PostViewModel) {
     )
 }
 @Composable
-fun DeleteButton(onClick: () -> Unit) {
-    Button(onClick = onClick) {
-        Text("Borrar")
+fun PostItem(post: Post, onDelete: (Post) -> Unit) {
+    // Estado para rastrear si el corazón ha sido clicado
+    var heartClicked by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.padding(16.dp)) {
+        DisplayImageFromUrl(url = post.imageUrl)
+        IconButton(onClick = { onDelete(post) }, modifier = Modifier.align(Alignment.TopEnd)) {
+            Icon(Icons.Default.Delete, contentDescription = "Borrar post")
+        }
+        // Icono de corazón
+        Icon(
+            imageVector = if (heartClicked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = "Me gusta",
+            tint = if (heartClicked) Color(0xFFFD2075) else Color.Gray, // Usa el color rosa cuando el corazón ha sido clicado
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .clickable { heartClicked = !heartClicked } // Cambia el estado de heartClicked cuando se clica en el icono
+        )
     }
 }
+
 
 
 /*
