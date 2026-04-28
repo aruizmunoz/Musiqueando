@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.android)
     // Add the Google services Gradle plugin
     id("com.google.gms.google-services")
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -42,9 +43,6 @@ android {
         compose = true
         viewBinding = true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1"
-    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -64,19 +62,20 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.android)
-    implementation(libs.androidx.navigation.ui.ktx)
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.lifecycle.common)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.constraintlayout)
-    implementation (libs.androidx.runtime.livedata)
+    implementation(libs.androidx.runtime.livedata)
+    implementation(libs.androidx.compose.runtime.saved.instance.state)
+    implementation(libs.coil.compose.v260)
+    implementation(libs.androidx.compose.material.icons.extended)
 
-    dependencies {
-        implementation (libs.coil.compose)
-    }
-
+    // Networking
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
     // test de implementación
     testImplementation(libs.junit)
@@ -94,12 +93,10 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.perf.ktx)
     implementation(libs.firebase.database)
-    // Add the dependency for the Firebase SDK for Google Analytics
     implementation(libs.firebase.analytics.ktx)
     implementation(libs.firebase.auth.ktx)
     implementation(libs.firebase.firestore.ktx)
-    implementation (libs.firebase.storage.ktx)
-    // FirebaseUI
-    implementation (libs.firebase.ui.auth)
+    implementation(libs.firebase.storage.ktx)
+    implementation(libs.firebase.ui.auth)
 
 }

@@ -1,32 +1,25 @@
-@file:Suppress("DEPRECATION")
-
 package com.project.musiqueAndo.screens.signup
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -38,187 +31,255 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.firestore
 import com.project.musiqueAndo.R
 import com.project.musiqueAndo.Routes
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SignUpScreen(navController: NavController){
+fun SignUpScreen(navController: NavController) {
 
-    val snackbarHostState = SnackbarHostState()
-    val scope = rememberCoroutineScope()
     val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
-    var email by remember {
-        mutableStateOf( "")
-    }
+    var email by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
-    var username by remember {
-        mutableStateOf("")
-    }
-
-    var password by remember {
-        mutableStateOf( "")
-    }
-
-    var confirmPassword by remember {
-        mutableStateOf( "")
-    }
-    var passwordError by remember {
-        mutableStateOf(false)
-    }
+    // Estados de UI
+    var isLoading by remember { mutableStateOf(false) }
+    var showDialog by remember { mutableStateOf(false) }
+    var dialogMessage by remember { mutableStateOf("") }
+    var isSuccess by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFFEFCE9)) )
-
-    Column (
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-
-
+            .background(Color(0xFFFEFCE9))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .verticalScroll(rememberScrollState()), // Por si el teclado tapa algo
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Logo
+            Image(
+                painter = painterResource(id = R.drawable.musiqueando),
+                contentDescription = "Sign Up Logo",
+                modifier = Modifier
+                    .size(180.dp)
+                    .clip(RoundedCornerShape(20.dp)),
+                contentScale = ContentScale.Fit
+            )
 
-        // Configuración de la imagen de login + Texto de Login.
-
-        Image(
-            painter = painterResource(id = R.drawable.musiqueando),
-            contentDescription = "Login_image",
-            modifier = Modifier.size(300.dp)
-        )
-        Text(
-            text = "Welcome to Musique&Do",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFFD2075)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(text = "Login to your account")
-
-        // Configuración del cuadro de texto email address.
-
-        Spacer(modifier = Modifier.height(16.dp))
-        OutlinedTextField(value = email, onValueChange = {
-            email = it
-        }, label = {
             Text(
-                text = "Email address",
+                text = "Crear Cuenta",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFFFD2075)
             )
-        })
 
-        // Configuración del cuadro de texto username.
-        Spacer(modifier = Modifier.height(16.dp))
-        OutlinedTextField(value = username, onValueChange = {
-            username = it
-        }, label = {
             Text(
-                text = "Username",
-                color = Color(0xFFFD2075)
+                text = "Únete a Musique&Do hoy mismo",
+                fontSize = 14.sp,
+                color = Color.Gray
             )
-        })
-        // Configuración del cuadro de texto Confirmación de Password.
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text(text = "Password", color = Color(0xFFFD2075)) },
-            visualTransformation = PasswordVisualTransformation()
-
-        )
-
-        // Configuración del cuadro de texto Confirmación de Password.
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = confirmPassword,
-            onValueChange = {
-                confirmPassword = it
-                passwordError = password != confirmPassword
-            },
-            label = { Text(text = "Confirm Password", color = Color(0xFFFD2075)) },
-            visualTransformation = PasswordVisualTransformation(),
-            isError = passwordError,
-            colors = TextFieldDefaults.outlinedTextFieldColors(
-                containerColor = if (passwordError) Color.Red else Color.Transparent
+            // Campo Email
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = { Text("Email") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFFFD2075)) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFFD2075),
+                    focusedLabelColor = Color(0xFFFD2075)
+                ),
+                singleLine = true
             )
-        )
 
-        // Botón de Sign Up.
+            Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(
-            onClick = {
-                auth.createUserWithEmailAndPassword(email, password)
-                    .addOnCompleteListener { registerTask ->
-                        if (registerTask.isSuccessful) {
-                            // Registro exitoso, ahora envía el correo electrónico de verificación
-                            val currentUser = FirebaseAuth.getInstance().currentUser
-                            currentUser?.sendEmailVerification()
-                                ?.addOnCompleteListener { verificationTask ->
-                                    if (verificationTask.isSuccessful) {
-                                        // El correo electrónico de verificación se envió correctamente
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar("Correo de verificación enviado. Por favor, revisa tu bandeja de entrada.")
+            // Campo Username
+            OutlinedTextField(
+                value = username,
+                onValueChange = { username = it },
+                label = { Text("Nombre de usuario") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFFFD2075)) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFFD2075),
+                    focusedLabelColor = Color(0xFFFD2075)
+                ),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Campo Password
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Contraseña") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFD2075)) },
+                visualTransformation = PasswordVisualTransformation(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFFD2075),
+                    focusedLabelColor = Color(0xFFFD2075)
+                ),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Campo Confirmar Password
+            OutlinedTextField(
+                value = confirmPassword,
+                onValueChange = { confirmPassword = it },
+                label = { Text("Confirmar Contraseña") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFFFD2075)) },
+                visualTransformation = PasswordVisualTransformation(),
+                isError = confirmPassword.isNotEmpty() && password != confirmPassword,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFFD2075),
+                    focusedLabelColor = Color(0xFFFD2075)
+                ),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Botón Sign Up
+            Button(
+                onClick = {
+                    if (email.isBlank() || username.isBlank() || password.isBlank()) {
+                        dialogMessage = "Por favor, rellena todos los campos"
+                        isSuccess = false
+                        showDialog = true
+                    } else if (password != confirmPassword) {
+                        dialogMessage = "Las contraseñas no coinciden"
+                        isSuccess = false
+                        showDialog = true
+                    } else {
+                        isLoading = true
+                        auth.createUserWithEmailAndPassword(email, password)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    val currentUser = auth.currentUser
+                                    currentUser?.sendEmailVerification()
+
+                                    // Guardar en Firestore
+                                    val db = Firebase.firestore
+                                    val user = hashMapOf(
+                                        "id" to (currentUser?.uid ?: ""),
+                                        "email" to email,
+                                        "username" to username
+                                    )
+
+                                    db.collection("users").document(currentUser?.uid ?: "")
+                                        .set(user)
+                                        .addOnSuccessListener {
+                                            isLoading = false // Detenemos la carga aquí
+                                            dialogMessage = "¡Cuenta creada con éxito! Por favor, verifica tu correo."
+                                            isSuccess = true
+                                            showDialog = true
                                         }
-
-                                        // Añade el nuevo usuario a Firestore
-                                        val db = Firebase.firestore
-                                        val user = hashMapOf(
-                                            "id" to currentUser.uid,
-                                            "email" to email,
-                                            "username" to username
-                                        )
-                                        db.collection("users")
-                                            .add(user)
-                                            .addOnSuccessListener { documentReference ->
-                                                println("DocumentSnapshot added with ID: ${documentReference.id}")
-
-                                                // Navega a la pantalla de inicio de sesión
-                                                navController.navigate(Routes.LoginScreen)
-                                            }
-                                            .addOnFailureListener { e ->
-                                                println("Error adding document: ${e.message}")
-                                            }
-                                    } else {
-                                        // Hubo un error al enviar el correo electrónico de verificación
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar("Error al enviar el correo de verificación: ${verificationTask.exception?.message}")
+                                        .addOnFailureListener { e ->
+                                            isLoading = false // Detenemos la carga si falla Firestore
+                                            dialogMessage = "Error al guardar perfil: ${e.message}"
+                                            isSuccess = false
+                                            showDialog = true
                                         }
-                                    }
+                                } else {
+                                    isLoading = false // Detenemos la carga si falla Auth
+                                    dialogMessage = task.exception?.message ?: "Error al registrarse"
+                                    isSuccess = false
+                                    showDialog = true
                                 }
-                        } else {
-                            // Si el registro falla, muestra un mensaje al usuario.
-                            scope.launch {
-                                snackbarHostState.showSnackbar("Error al registrarse: ${registerTask.exception?.message}")
                             }
-                        }
                     }
-            },
-            colors = ButtonDefaults.buttonColors(Color(0xFFFD2075))
-        ) {
-            Text(text = "Sign Up")
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFD2075)),
+                enabled = !isLoading
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                } else {
+                    Text("Registrarme", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Volver al Login
+            Row {
+                Text(text = "¿Ya tienes cuenta? ")
+                Text(
+                    text = "Inicia sesión",
+                    modifier = Modifier.clickable {
+                        navController.popBackStack() // Mejor que navigate para no acumular pantallas
+                    },
+                    color = Color(0xFFFD2075),
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
+    }
 
-
-
-
-        /* Botón de Back
-
-        Button(
-            onClick = {
-                navController.navigate("LoginScreen")
+    // Dialog de Información (Error o Éxito)
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showDialog = false
+                if (isSuccess) navController.navigate(Routes.LoginScreen)
             },
-            colors = ButtonDefaults.buttonColors(Color(0xFFFD2075)),
-            modifier = Modifier.align(Alignment.Start)
-        ) {
-        }
-        */
-
+            confirmButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                    if (isSuccess) navController.navigate(Routes.LoginScreen)
+                }) {
+                    Text("Entendido", color = Color(0xFFFD2075))
+                }
+            },
+            icon = {
+                if (isSuccess) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = Color(0xFF4CAF50), // Color verde para el éxito
+                        modifier = Modifier.size(48.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = Color.Red,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            },
+            title = {
+                Text(
+                    text = if (isSuccess) "¡Registro Completado!" else "Atención",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = { Text(dialogMessage) },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = Color.White
+        )
     }
 }
-

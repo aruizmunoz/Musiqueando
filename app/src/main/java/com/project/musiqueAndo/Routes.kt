@@ -1,8 +1,10 @@
 package com.project.musiqueAndo
 
 object Routes {
-
-    val LoginScreen = "login"
-    val SignUpScreen = "signup"
-    val HomeActivity = "home"
+    // Rutas de navegación de la aplicación
+    const val SplashScreen = "splash"
+    const val LoginScreen = "login"
+    const val SignUpScreen = "signup"
+    const val ComunitiesActivity = "Comunities"
+    const val HomeActivity = "Home"
 }

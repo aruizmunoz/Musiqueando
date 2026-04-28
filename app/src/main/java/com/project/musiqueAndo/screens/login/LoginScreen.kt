@@ -1,31 +1,27 @@
 package com.project.musiqueAndo.screens.login
 
-
+import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -35,116 +31,192 @@ import com.google.firebase.auth.FirebaseAuth
 import com.project.musiqueAndo.R
 import com.project.musiqueAndo.Routes
 import com.project.musiqueAndo.screens.homeScreens.HomeActivity
-import com.project.musiqueAndo.screens.homeScreens.ProfileActivity
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-    fun LoginScreen(navController: NavController) {
+fun LoginScreen(navController: NavController) {
+    val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    val context = LocalContext.current
+    val sharedPref = remember { context.getSharedPreferences("loginPrefs", Context.MODE_PRIVATE) }
 
-        val auth: FirebaseAuth = FirebaseAuth.getInstance()
-        val context = LocalContext.current
+    // Estados para los campos (cargamos datos guardados si existen)
+    var email by remember { mutableStateOf(sharedPref.getString("savedEmail", "") ?: "") }
+    var password by remember { mutableStateOf(sharedPref.getString("savedPassword", "") ?: "") }
+    var rememberMe by remember { mutableStateOf(sharedPref.getBoolean("rememberMe", false)) }
 
-        var email by remember {
-            mutableStateOf("")
-        }
+    // Estados para errores y carga
+    var isLoading by remember { mutableStateOf(false) }
+    var showErrorDialog by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
 
-        var password by remember {
-            mutableStateOf("")
-        }
-
-
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFEFCE9))
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFFEFCE9))
-        )
-
-        Column(
-            modifier = Modifier.fillMaxSize(),
+                .padding(24.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-
-
-            ) {
-
-            // Configuración de la imagen de login + Texto de Login.
-
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Image(
                 painter = painterResource(id = R.drawable.musiqueando),
-                contentDescription = "Login_image",
-                modifier = Modifier.size(300.dp)
+                contentDescription = "Login Logo",
+                modifier = Modifier
+                    .size(220.dp)
+                    .clip(RoundedCornerShape(20.dp)),
+                contentScale = ContentScale.Fit
             )
+
             Text(
-                text = "Welcome to Musique&Do",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
+                text = "Musique&Do",
+                fontSize = 32.sp,
+                fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFFFD2075)
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Login to your account")
 
-            // Configuración del cuadro de texto email address.
+            Text(
+                text = "Tu red social musical",
+                fontSize = 14.sp,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Campo Email
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = { Text("Email") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = Color(0xFFFD2075)) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFFD2075),
+                    focusedLabelColor = Color(0xFFFD2075)
+                ),
+                singleLine = true
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
-            OutlinedTextField(value = email, onValueChange = {
-                email = it
-            }, label = {
-                Text(
-                    text = "Email address",
-                    color = Color(0xFFFD2075)
-                )
-            })
 
-            // Configuración del cuadro de texto Password.
-
-            Spacer(modifier = Modifier.height(16.dp))
-
+            // Campo Password
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text(text = "Password", color = Color(0xFFFD2075)) },
-                visualTransformation = PasswordVisualTransformation()
-
+                label = { Text("Password") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFD2075)) },
+                visualTransformation = PasswordVisualTransformation(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFFFD2075),
+                    focusedLabelColor = Color(0xFFFD2075)
+                ),
+                singleLine = true
             )
 
-            // Botón de Login.
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = {
-                    auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
-                        if (task.isSuccessful) {
-                            // Inicio de sesión exitoso, navega a HomeActivity
-                            val intent = Intent(context, HomeActivity::class.java)
-                            context.startActivity(intent)
-                        } else {
-                            // Si el inicio de sesión falla, muestra un mensaje al usuario.
-                            // Aquí puedes manejar los errores
-                            println("Error: ${task.exception?.message}")
-                        }
-                    }
-
-
-                },
-                colors = ButtonDefaults.buttonColors(Color(0xFFFD2075))
-
+            // Fila de "Recordarme"
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Login")
+                Checkbox(
+                    checked = rememberMe,
+                    onCheckedChange = { rememberMe = it },
+                    colors = CheckboxDefaults.colors(checkedColor = Color(0xFFFD2075))
+                )
+                Text(
+                    text = "Recordar datos",
+                    color = Color.Gray,
+                    fontSize = 14.sp,
+                    modifier = Modifier.clickable { rememberMe = !rememberMe }
+                )
             }
 
-            // Botón de Forgot Password.
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Spacer(modifier = Modifier.height(20.dp))
-            Text(text = "Forgot Password ? ",
-                modifier = Modifier.clickable {})
-            Text(
-                text = "Sign Up",
-                modifier = Modifier.clickable {
-                    // Navega a SignUpScreen
-                    navController.navigate(Routes.SignUpScreen)
+            // Botón de Login
+            Button(
+                onClick = {
+                    if (email.isBlank() || password.isBlank()) {
+                        errorMessage = "Por favor, rellena todos los campos"
+                        showErrorDialog = true
+                    } else {
+                        isLoading = true
+                        auth.signInWithEmailAndPassword(email, password)
+                            .addOnCompleteListener { task ->
+                                isLoading = false
+                                if (task.isSuccessful) {
+                                    // Guardar o limpiar datos según el Checkbox
+                                    with(sharedPref.edit()) {
+                                        if (rememberMe) {
+                                            putString("savedEmail", email)
+                                            putString("savedPassword", password)
+                                            putBoolean("rememberMe", true)
+                                        } else {
+                                            clear() // Borra todo si no está marcado
+                                        }
+                                        apply()
+                                    }
+
+                                    val intent = Intent(context, HomeActivity::class.java)
+                                    context.startActivity(intent)
+                                    (context as? Activity)?.finish()
+                                } else {
+                                    errorMessage = task.exception?.message ?: "Error desconocido"
+                                    showErrorDialog = true
+                                }
+                            }
+                    }
                 },
-                color = Color(0xFFFD2075)
-            )
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFD2075)),
+                enabled = !isLoading
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                } else {
+                    Text("Entrar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
 
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Row {
+                Text(text = "¿No tienes cuenta? ")
+                Text(
+                    text = "Regístrate aquí",
+                    modifier = Modifier.clickable {
+                        navController.navigate(Routes.SignUpScreen)
+                    },
+                    color = Color(0xFFFD2075),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+
+    // Pop-up de Error
+    if (showErrorDialog) {
+        AlertDialog(
+            onDismissRequest = { showErrorDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showErrorDialog = false }) {
+                    Text("Aceptar", color = Color(0xFFFD2075))
+                }
+            },
+            title = { Text("Atención") },
+            text = { Text(errorMessage) },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = Color.White
+        )
     }
 }
