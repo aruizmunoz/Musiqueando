@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "52926052005",
+    "project_id": "musiqueando-db35d",
+    "storage_bucket": "musiqueando-db35d.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:52926052005:android:92f5ad171e9edb3d127f4c",
+        "android_client_info": {
+          "package_name": "com.project.musiqueAndo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCVgb_n7GQ39cxOvDvsntIlQu5kQl4uSz0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

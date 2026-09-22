@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginScreen">
+
+    <fragment
+        android:id="@+id/loginScreen"
+        android:name="com.project.musiqueAndo.LoginScreen"
+        android:label="LoginScreen"
+        tools:layout="@layout/fragment_login_screen">
+        <action
+            android:id="@+id/action_loginScreen_to_RegisterScreen"
+            app:destination="@id/RegisterScreen" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/RegisterScreen"
+        android:name="com.project.musiqueAndo.RegisterScreen"
+        android:label="RegisterScreen"
+        tools:layout="@layout/fragment_register_screen" />
+</navigation>
