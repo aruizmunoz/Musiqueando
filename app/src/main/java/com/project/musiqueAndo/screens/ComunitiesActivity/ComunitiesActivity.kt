@@ -4,8 +4,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.background
+import androidx.compose.animation.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -23,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.project.musiqueAndo.data.GenreStats
 import com.project.musiqueAndo.data.PostViewModel
 import com.project.musiqueAndo.screens.homeScreens.MusicWall
 import com.project.musiqueAndo.ui.theme.*
@@ -35,19 +36,33 @@ class ComunitiesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        val initialGenre = intent.getStringExtra("GENRE_EXTRA")
+        if (initialGenre != null) {
+            postViewModel.filterPostsByGenre(initialGenre)
+        }
+
         setContent {
-            CommunitiesNavigation(postViewModel)
+            Surface(modifier = Modifier.fillMaxSize(), color = White) {
+                CommunitiesNavigation(postViewModel, initialGenre)
+            }
         }
     }
 }
 
 @Composable
-fun CommunitiesNavigation(viewModel: PostViewModel) {
-    var selectedGenre by remember { mutableStateOf<String?>(null) }
+fun CommunitiesNavigation(viewModel: PostViewModel, initialGenre: String?) {
+    var selectedGenre by remember { mutableStateOf(initialGenre) }
 
-    AnimatedContent(targetState = selectedGenre, label = "nav") { genre ->
+    AnimatedContent(
+        targetState = selectedGenre,
+        label = "nav",
+        transitionSpec = {
+            fadeIn() togetherWith fadeOut()
+        }
+    ) { genre ->
         if (genre == null) {
-            GenreGridScreen(onGenreClick = { 
+            GenreGridScreen(viewModel = viewModel, onGenreClick = { 
                 selectedGenre = it
                 viewModel.filterPostsByGenre(it)
             })
@@ -63,8 +78,8 @@ fun CommunitiesNavigation(viewModel: PostViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GenreGridScreen(onGenreClick: (String) -> Unit) {
-    val genres = listOf("Rock", "Jazz", "Pop", "Hip Hop", "Clásica", "Reggae", "Electrónica", "Blues")
+fun GenreGridScreen(viewModel: PostViewModel, onGenreClick: (String) -> Unit) {
+    val genres by viewModel.availableGenres.observeAsState(emptyList())
     val colors = listOf(Pink, Pink20, Color(0xFF673AB7), Color(0xFF2196F3), Pink40, Pink80, Color(0xFF4CAF50), Color(0xFF795548))
 
     Scaffold(
@@ -73,45 +88,66 @@ fun GenreGridScreen(onGenreClick: (String) -> Unit) {
                 title = { Text("Comunidades", fontWeight = FontWeight.ExtraBold) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = White)
             )
-        }
+        },
+        containerColor = White
     ) { padding ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier
-                .fillMaxSize()
-                .background(White)
-                .padding(padding)
-                .padding(8.dp),
-            contentPadding = PaddingValues(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            itemsIndexed(genres) { index, genre ->
-                GenreCard(genre, colors[index % colors.size]) { onGenreClick(genre) }
+        if (genres.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.Groups, null, modifier = Modifier.size(64.dp), tint = Color.LightGray)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Aún no se han creado comunidades", color = Color.Gray)
+                    Text("¡Crea un post con un #hashtag para empezar una!", color = Color.Gray, fontSize = 12.sp)
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(16.dp),
+                contentPadding = PaddingValues(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                itemsIndexed(genres) { index, genreStat ->
+                    GenreCard(genreStat, colors[index % colors.size]) { onGenreClick(genreStat.name) }
+                }
             }
         }
     }
 }
 
 @Composable
-fun GenreCard(name: String, color: Color, onClick: () -> Unit) {
+fun GenreCard(genreStat: GenreStats, color: Color, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(1.2f)
+            .aspectRatio(2.8f) // Más fina y alargada
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = color),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = "#$name",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
+        Box(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "#${genreStat.name}",
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${genreStat.postCount} posts",
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Normal
+                )
+            }
         }
     }
 }
@@ -119,7 +155,7 @@ fun GenreCard(name: String, color: Color, onClick: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GenreDetailScreen(genreName: String, viewModel: PostViewModel, onBack: () -> Unit) {
-    val posts by viewModel.filteredPosts.observeAsState(initial = emptyList())
+    val posts by viewModel.filteredPosts.observeAsState()
 
     Scaffold(
         topBar = {
@@ -132,21 +168,34 @@ fun GenreDetailScreen(genreName: String, viewModel: PostViewModel, onBack: () ->
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = White)
             )
-        }
+        },
+        containerColor = White
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize().background(Color(0xFFF8F9FA))) {
-            if (posts.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // SOLUCIÓN: Usamos un icono garantizado por defecto
-                        Icon(Icons.Default.Search, null, modifier = Modifier.size(64.dp), tint = Color.LightGray)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("Aún no hay recomendaciones de $genreName", color = Color.Gray)
-                        Text("¡Sé el primero en compartir!", color = Color.Gray, fontSize = 12.sp)
+        Surface(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            color = White
+        ) {
+            when {
+                posts == null -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Pink20)
                     }
                 }
-            } else {
-                MusicWall(postsViewModel = viewModel, customPosts = posts)
+                posts!!.isEmpty() -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Default.Search, null, modifier = Modifier.size(64.dp), tint = Color.LightGray)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Aún no hay recomendaciones de $genreName", color = Color.Gray)
+                            Text("¡Sé el primero en compartir usando #$genreName!", color = Color.Gray, fontSize = 12.sp)
+                        }
+                    }
+                }
+                else -> {
+                    MusicWall(postsViewModel = viewModel, customPosts = posts!!)
+                }
             }
         }
     }

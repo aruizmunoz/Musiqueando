@@ -4,9 +4,8 @@ agp = "9.0.1"
 coilCompose = "1.4.0"
 coilComposeVersion = "2.6.0"
 daggerCompiler = "2.50"
-firebaseBom = "33.0.0"
-firebaseStorageKtx = "20.0.0"
-firebaseUiAuth = "7.2.0"
+firebaseBom = "33.1.1"
+firebaseUiAuth = "8.0.2"
 hiltNavigationCompose = "1.1.0"
 kotlin = "2.2.10"
 coreKtx = "1.13.1"
@@ -43,7 +42,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 firebase-database = { module = "com.google.firebase:firebase-database" }
 firebase-firestore-ktx = { module = "com.google.firebase:firebase-firestore-ktx" }
-firebase-storage-ktx = { module = "com.google.firebase:firebase-storage-ktx", version.ref = "firebaseStorageKtx" }
+firebase-storage-ktx = { module = "com.google.firebase:firebase-storage-ktx" }
 firebase-ui-auth = { module = "com.firebaseui:firebase-ui-auth", version.ref = "firebaseUiAuth" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "daggerCompiler" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "daggerCompiler" }

@@ -4,20 +4,22 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
 
-// Modelos de Deezer adaptados para tu App
+// Modelos de Deezer
 data class DeezerSearchResponse(val data: List<DeezerTrack>)
 data class DeezerTrack(
+    val id: Long, // <--- Añadimos ID para refresco preciso
     val title: String,
     val artist: DeezerArtist,
     val album: DeezerAlbum,
     val link: String,
-    val preview: String // <--- Añadido para que el ViewModel pueda leer el audio
+    val preview: String 
 )
 data class DeezerArtist(val name: String)
 data class DeezerAlbum(val cover_big: String)
 
-// Mantenemos estos nombres para que HomeActivity no falle
+// Mantenemos compatibilidad con el resto de la app
 data class SpotifyTrack(
+    val id: String, // <--- Añadimos ID aquí también
     val name: String,
     val artists: List<SpotifyArtist>,
     val album: SpotifyAlbum,
@@ -30,6 +32,9 @@ data class SpotifyImage(val url: String)
 interface MusicService {
     @GET("search")
     suspend fun searchTracks(@Query("q") query: String): DeezerSearchResponse
+
+    @GET("track/{id}") // <--- Nuevo método para refrescar por ID
+    suspend fun getTrack(@Path("id") id: String): DeezerTrack
 }
 
 object SpotifyRetrofit {
