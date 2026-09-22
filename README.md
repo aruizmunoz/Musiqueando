@@ -1,2 +1,2 @@
 # Musiqueando
-Aplicación de red social enfocada en la musica.
+Aplicación de red social enfocada a la musica.
